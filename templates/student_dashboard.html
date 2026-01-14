@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Schedule</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .user-info .badge {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .schedule-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .schedule-table th:first-child {
+            border-top-left-radius: 8px;
+        }
+
+        .schedule-table th:last-child {
+            border-top-right-radius: 8px;
+        }
+
+        .schedule-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #333;
+        }
+
+        .schedule-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .schedule-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .class-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .class-math { background: #e3f2fd; color: #1976d2; }
+        .class-python { background: #f3e5f5; color: #7b1fa2; }
+        .class-networking { background: #e8f5e9; color: #388e3c; }
+        .class-science { background: #fff3e0; color: #f57c00; }
+        .class-software { background: #fce4ec; color: #c2185b; }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #fcc;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Student Dashboard</h1>
+            <p>View your class schedule</p>
+            <div class="user-info">
+                <div>
+                    <span class="badge">👤 <span id="studentName">Loading...</span></span>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📅 My Class Schedule</h2>
+            <div id="scheduleContent">
+                <div class="loading">Loading your schedule...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('role');
+        const name = localStorage.getItem('name');
+
+        if (!token || role !== 'student') {
+            window.location.href = '/';
+        }
+
+        // Display student name
+        document.getElementById('studentName').textContent = name || 'Student';
+
+        // Fetch schedule
+        async function loadSchedule() {
+            try {
+                const response = await fetch('/api/student/schedule', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    displaySchedule(data.schedule);
+                } else {
+                    showError(data.message || 'Failed to load schedule');
+                }
+            } catch (error) {
+                showError('Connection error. Please try again.');
+                console.error('Error loading schedule:', error);
+            }
+        }
+
+        function displaySchedule(schedule) {
+            const content = document.getElementById('scheduleContent');
+
+            if (schedule.length === 0) {
+                content.innerHTML = '<div class="empty-state">📭 No classes scheduled yet</div>';
+                return;
+            }
+
+            let tableHTML = `
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Time</th>
+                            <th>Class</th>
+                            <th>Room</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            schedule.forEach(item => {
+                const classType = item.class.toLowerCase().replace(' ', '-');
+                tableHTML += `
+                    <tr>
+                        <td><strong>${item.day}</strong></td>
+                        <td>${item.time}</td>
+                        <td><span class="class-badge class-${classType}">${item.class}</span></td>
+                        <td>Room ${item.room}</td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `
+                    </tbody>
+                </table>
+            `;
+
+            content.innerHTML = tableHTML;
+        }
+
+        function showError(message) {
+            const content = document.getElementById('scheduleContent');
+            content.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('role');
+            localStorage.removeItem('name');
+            window.location.href = '/';
+        }
+
+        // Load schedule on page load
+        loadSchedule();
+    </script>
+</body>
+</html>

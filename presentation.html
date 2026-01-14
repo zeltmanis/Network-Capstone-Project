@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layered Firewall Project - Presentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .slide {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            margin: 40px auto;
+            max-width: 1000px;
+            min-height: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .slide.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #333;
+            font-size: 32px;
+            margin: 30px 0 20px 0;
+        }
+
+        h3 {
+            color: #555;
+            font-size: 24px;
+            margin: 20px 0 15px 0;
+        }
+
+        p, li {
+            font-size: 18px;
+            line-height: 1.8;
+            margin: 10px 0;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+        }
+
+        .subtitle {
+            font-size: 28px;
+            color: #666;
+            margin: 20px 0;
+        }
+
+        .author {
+            margin-top: 60px;
+            font-size: 20px;
+            color: #888;
+        }
+
+        .highlight-box {
+            background: #f0f4ff;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin: 30px 0;
+            border-radius: 8px;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .layer-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .layer-list li {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .layer-list li.highlight {
+            background: #e3f2fd;
+            border-left: 4px solid #667eea;
+            font-weight: 600;
+        }
+
+        .architecture {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .layer-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .layer-card h3 {
+            margin-top: 0;
+        }
+
+        .success {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .blocked {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #667eea;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .window-visual {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>🛡️ Layered Firewall with Access Control</h1>
+            <h2>Student Schedule Management System</h2>
+            <div class="subtitle">Network Security Capstone Project</div>
+            <div class="author">
+                <p><strong>Student:</strong> Edgars Zeltmanis</p>
+                <p><strong>Course:</strong> Network and Internet Technologies</p>
+                <p><strong>Date:</strong> January 2026</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Problem Statement -->
+        <div class="slide">
+            <h1>🎯 Project Overview</h1>
+            <h2>Challenge</h2>
+            <p>Each network layer provides different security mechanisms. This project demonstrates what kind of security controls can be implemented at different layers of the TCP/IP model.</p>
+
+            <div class="highlight-box">
+                <h3>Project Goal</h3>
+                <p>Demonstrate security controls on different network layers by simulating a multi-layered firewall system protecting a web application.</p>
+            </div>
+
+            <h3>Approach</h3>
+            <ul>
+                <li><strong>Layer 3:</strong> Network-level security (IP filtering)</li>
+                <li><strong>Layer 4:</strong> Transport-level security (Port control, Rate limiting)</li>
+                <li><strong>Layer 5:</strong> Application-level security (Authentication, Authorization)</li>
+            </ul>
+        </div>
+
+        <!-- Slide 3: TCP/IP Model Context -->
+        <div class="slide">
+            <h1>📚 TCP/IP Model & Layer Selection</h1>
+            <div class="two-column">
+                <div>
+                    <h3>TCP/IP Model (5 Layers)</h3>
+                    <ol class="layer-list">
+                        <li>Physical Layer</li>
+                        <li>Data Link Layer</li>
+                        <li class="highlight">3. Network Layer ✓</li>
+                        <li class="highlight">4. Transport Layer ✓</li>
+                        <li class="highlight">5. Application Layer ✓</li>
+                    </ol>
+                </div>
+
+                <div>
+                    <h3>Why These 3 Layers?</h3>
+                    <ul>
+                        <li><strong>Layers 1-2:</strong> Hardware level (cables, switches, MAC addresses)</li>
+                        <li><strong>Layer 3:</strong> IP address control</li>
+                        <li><strong>Layer 4:</strong> Port & connection behavior</li>
+                        <li><strong>Layer 5:</strong> Application logic & authentication</li>
+                    </ul>
+                    <div class="highlight-box" style="margin-top: 20px;">
+                        These are the layers where we can implement security controls in a Python web application
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Architecture -->
+        <div class="slide">
+            <h1>🏗️ System Architecture</h1>
+            <div class="architecture">Client Request
+     ↓
+┌─────────────────────────────────┐
+│  LAYER 3: Network Layer         │
+│  • IP Address Filtering         │
+│  • Whitelist/Blacklist          │
+└─────────────────────────────────┘
+     ↓ (if passed)
+┌─────────────────────────────────┐
+│  LAYER 4: Transport Layer       │
+│  • Port Filtering               │
+│  • Rate Limiting (20 req/min)   │
+│  • DoS Protection               │
+└─────────────────────────────────┘
+     ↓ (if passed)
+┌─────────────────────────────────┐
+│  LAYER 5: Application Layer     │
+│  • Token Authentication         │
+│  • Role-Based Authorization     │
+└─────────────────────────────────┘
+     ↓ (if all passed)
+   Flask Application
+   (Student Schedule System)</div>
+
+   <p style="margin-top: 20px;"><strong>Note:</strong> DoS = Denial of Service attack - flooding server with requests to make it unavailable</p>
+        </div>
+
+        <!-- Slide 5: Layer 3 Details -->
+        <div class="slide">
+            <h1>🛡️ Layer 3: Network Layer</h1>
+            <div class="layer-card">
+                <h3>IP Address Filtering</h3>
+                <p><strong>Purpose:</strong> First line of defense - block malicious IP addresses</p>
+
+                <h3>Implementation:</h3>
+                <ul>
+                    <li>Maintains blacklist of banned IPs</li>
+                    <li>Checks source IP before any processing</li>
+                    <li>Immediately rejects blocked addresses</li>
+                </ul>
+
+                <h3>Blocked IPs:</h3>
+                <ul>
+                    <li>192.168.1.100</li>
+                    <li>10.0.0.50</li>
+                    <li>172.16.0.99</li>
+                </ul>
+            </div>
+
+            <div class="code-block">curl -H "X-Simulated-IP: 192.168.1.100" http://localhost:8080/health
+<span class="blocked">→ BLOCKED at Layer 3</span></div>
+        </div>
+
+        <!-- Slide 6: Layer 4 Details -->
+        <div class="slide">
+            <h1>🛡️ Layer 4: Transport Layer</h1>
+            <div class="layer-card">
+                <h3>Port Filtering</h3>
+                <p><strong>Allowed Ports:</strong> 5000, 5001, 8080</p>
+                <p><strong>Blocked Ports:</strong> 8888, 9999</p>
+            </div>
+
+            <div class="layer-card">
+                <h3>Rate Limiting - DoS Protection</h3>
+                <p><strong>DoS</strong> = Denial of Service (attack that floods server with requests)</p>
+                <p><strong>Purpose:</strong> Prevent resource exhaustion attacks</p>
+
+                <ul>
+                    <li><strong>Limit:</strong> 20 requests per minute per IP</li>
+                    <li><strong>Algorithm:</strong> Sliding window</li>
+                    <li><strong>Response:</strong> HTTP 429 (Too Many Requests)</li>
+                </ul>
+
+                <h3>How Sliding Window Works:</h3>
+                <div class="window-visual">
+Window = 60 seconds (1 minute)
+Slots = 20 requests maximum
+
+[Request timestamps in last 60 seconds]
+├─ 10:00:01 ✓
+├─ 10:00:02 ✓
+├─ ... (up to 20) ✓
+└─ 10:00:30 ✗ (21st request - BLOCKED)
+
+Old requests (older than 60s) are removed
+New requests slide into the window
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Layer 5 Details -->
+        <div class="slide">
+            <h1>🛡️ Layer 5: Application Layer</h1>
+            <div class="layer-card">
+                <h3>Authentication (Who are you?)</h3>
+                <p><strong>Method:</strong> Token-based authentication</p>
+                <ul>
+                    <li>Users login with username/password</li>
+                    <li>Receive unique token</li>
+                    <li>Token included in all subsequent requests</li>
+                </ul>
+            </div>
+
+            <div class="layer-card">
+                <h3>Authorization (What can you do?)</h3>
+                <p><strong>Method:</strong> Role-Based Access Control (RBAC)</p>
+                <table>
+                    <tr>
+                        <th>Role</th>
+                        <th>Permissions</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Student</strong></td>
+                        <td>View own profile and schedule</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Admin</strong></td>
+                        <td>View all students, edit schedules</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Slide 8: Demo Scenarios -->
+        <div class="slide">
+            <h1>🎬 Demo Scenarios (7 Total)</h1>
+
+            <h3>Scenario 1: Successful Access</h3>
+            <p><span class="success">✓✓✓</span> All layers pass → <span class="success">Request succeeds</span></p>
+
+            <h3>Scenario 2: Blocked at Layer 3</h3>
+            <p><span class="blocked">✗</span> Blacklisted IP → <strong>Rejected immediately</strong></p>
+
+            <h3>Scenario 3: Rate Limiting (Layer 4)</h3>
+            <p><span class="success">✓</span> Valid IP → <span class="blocked">✗</span> Too many requests → <strong>HTTP 429</strong></p>
+
+            <h3>Scenario 4: Blocked Port (Layer 4)</h3>
+            <p><span class="success">✓</span> Valid IP → <span class="blocked">✗</span> Blocked port (8888) → <strong>Access denied</strong></p>
+
+            <h3>Scenario 5: No Authentication (Layer 5)</h3>
+            <p><span class="success">✓✓</span> Layers 3-4 pass → <span class="blocked">✗</span> No token → <strong>HTTP 401</strong></p>
+
+            <h3>Scenario 6: Wrong Role (Layer 5)</h3>
+            <p><span class="success">✓✓✓</span> All checks pass → <span class="blocked">✗</span> Wrong role → <strong>HTTP 403</strong></p>
+
+            <h3>Scenario 7: Successful Admin Access</h3>
+            <p><span class="success">✓✓✓✓</span> All checks pass with correct role → <strong>Success!</strong></p>
+        </div>
+
+        <!-- Slide 9: Results & Conclusion -->
+        <div class="slide">
+            <h1>📊 Results & Conclusion</h1>
+
+            <h2>Successfully Demonstrated:</h2>
+            <ul>
+                <li>✅ <strong>Defense in Depth</strong> - Multiple security layers working together</li>
+                <li>✅ <strong>TCP/IP Model Implementation</strong> - Practical security at Layers 3, 4, 5</li>
+                <li>✅ <strong>Access Control</strong> - Authentication vs Authorization</li>
+                <li>✅ <strong>DoS Protection</strong> - Rate limiting prevents resource exhaustion</li>
+                <li>✅ <strong>Network Security Principles</strong> - IP filtering, port control</li>
+            </ul>
+
+            <div class="highlight-box" style="margin-top: 40px;">
+                <h3>Key Insight</h3>
+                <p>Each layer provides different protection. If one layer is bypassed, other layers still provide security. This is the principle of <strong>defense in depth</strong>.</p>
+            </div>
+
+            <h2 style="text-align: center; margin-top: 60px; color: #667eea;">Thank you! Questions?</h2>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="slide-counter">
+        <span id="currentSlide">1</span> / <span id="totalSlides">9</span>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prevBtn" onclick="previousSlide()">← Previous</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextSlide()">Next →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                previousSlide();
+            }
+        });
+
+        // Initialize
+        showSlide(0);
+    </script>
+</body>
+</html>
